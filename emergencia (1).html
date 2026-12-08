@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d9481f">
+<title>TORNADO SOS</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23d9481f'/%3E%3Ctext x='50' y='66' font-size='46' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3ESOS%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#15181a;--panel:#1f2427;--fg:#f2f0ec;--muted:#a3a9ad;--line:#343b40;--accent:#e2532a;--ok:#2f9e63}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:520px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:24px;margin:4px 0 2px;letter-spacing:.5px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+.paso{background:#3a2a12;border:1px solid #8a6420;color:#ffe2a8;border-radius:12px;padding:10px 12px;font-size:15px;margin-bottom:14px;line-height:1.35}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button.cmd{border:0;border-radius:16px;padding:18px 10px;min-height:110px;color:#fff;font-size:21px;font-weight:800;letter-spacing:.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+button.cmd small{font-size:13px;font-weight:500;opacity:.92;letter-spacing:0}
+button.cmd .ic{font-size:34px;line-height:1}
+button.cmd:active{transform:scale(.97);filter:brightness(1.15)}
+.gps{background:#1f6fd1}.corte{background:#c62828}.busq{background:#e08a00}
+.est{background:#4b5563}.des{background:#2f9e63}.res{background:#6d4bc2}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:16px}
+label{font-size:14px;color:var(--muted)}
+input{width:100%;font-size:20px;padding:12px;border-radius:10px;border:1px solid var(--line);background:#111416;color:var(--fg);margin:6px 0 10px}
+.btn{width:100%;font-size:17px;font-weight:700;padding:13px;border-radius:10px;border:0;background:var(--accent);color:#fff;cursor:pointer}
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:14px;cursor:pointer;padding:8px 0}
+.num{font-size:15px;color:var(--muted);margin:10px 0 0;text-align:center}
+.ayuda{font-size:14px;color:var(--muted);line-height:1.45}
+.ayuda b{color:var(--fg)}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🌪️ TORNADO — EMERGENCIA</h1>
+  <p class="sub">Tocá un botón, <b>agregá tu PIN</b> y tocá <b>Enviar</b>.</p>
+
+  <!-- CONFIGURACIÓN (solo la primera vez) -->
+  <div id="config" class="card" hidden>
+    <b>Primera vez: cargá el número del chip de tu alarma</b>
+    <p class="ayuda">Es el número de la línea que pusiste en la alarma (no el tuyo). Queda guardado en este celular y no lo vuelve a pedir. <b>Tu PIN no se guarda en ningún lado.</b></p>
+    <label for="nro">Número de la alarma (con código de área)</label>
+    <input id="nro" type="tel" inputmode="tel" placeholder="Ej: 3543 123456" autocomplete="off">
+    <button class="btn" id="guardar">Guardar</button>
+  </div>
+
+  <!-- ULTIMO PASO: crear el icono (se ve hasta que toca "Listo") -->
+  <div id="icono" class="card" hidden style="border:2px solid #e2532a;margin-top:0;margin-bottom:14px">
+    <b style="font-size:18px">✅ ¡Número guardado! Último paso: dejá el ícono SOS en tu celular</b>
+    <ol class="ayuda" style="padding-left:20px;margin:10px 0">
+      <li>Si arriba de esta página ves una <b>X</b> (se abrió dentro de otra app): tocá los <b>3 puntitos</b> → <b>"Abrir en Chrome"</b>.</li>
+      <li>En Chrome tocá los <b>3 puntitos</b> (arriba a la derecha) → <b>"Instalar y crear acceso directo"</b> → <b>"Crear acceso directo"</b> → <b>"Agregar"</b>.</li>
+      <li>Fijate que en la pantalla de tu celular aparezca el ícono naranja <b>SOS</b>.</li>
+    </ol>
+    <p class="ayuda" style="margin:0 0 10px">En <b>iPhone</b>: en Safari tocá <b>Compartir</b> (cuadrado con flecha) → <b>"Agregar a inicio"</b>.</p>
+    <button class="btn" id="listo">Listo, ya tengo el ícono</button>
+  </div>
+
+  <!-- BOTONES -->
+  <div id="panel" hidden>
+    <div class="paso">📩 Se abre el mensaje ya escrito. <b>Escribí tu PIN</b> (los 4 números) y tocá <b>Enviar</b>.</div>
+    <div class="grid">
+      <button class="cmd gps"   data-c="GPS"><span class="ic">📍</span>GPS<small>¿Dónde está la moto?</small></button>
+      <button class="cmd corte" data-c="CORTE"><span class="ic">✂️</span>CORTE<small>Cortar el motor</small></button>
+      <button class="cmd busq"  data-c="BUSQUEDA ON"><span class="ic">📢</span>BÚSQUEDA<small>Luces y bocina para encontrarla</small></button>
+      <button class="cmd est"   data-c="ESTADO"><span class="ic">ℹ️</span>ESTADO<small>Cómo está todo</small></button>
+      <button class="cmd des"   data-c="DESACTIVAR"><span class="ic">🔓</span>DESACTIVAR<small>Desarmar la alarma</small></button>
+      <button class="cmd res"   data-c="RESTAURAR"><span class="ic">✅</span>RESTAURAR<small>Volver a dejar arrancar el motor</small></button>
+    </div>
+    <p class="num">Alarma: <b id="nroVer"></b> · <button class="link" id="cambiar">cambiar número</button></p>
+  </div>
+
+  <div class="card ayuda">
+    <b>Dejala como ícono en el celular</b> (hacelo ahora, con calma): en Chrome tocá los <b>3 puntitos</b> (arriba a la derecha) → <b>"Agregar a pantalla principal"</b> o <b>"Instalar"</b>. En una emergencia solo tocás el ícono <b>SOS</b>.
+    <br><br>Todos los comandos: <a href="https://claude.ai/artifact/BBrDb7fRqMCv9vu5X6ntrQ" style="color:#ffb38f">Comandos SMS</a>.
+  </div>
+  <footer>ALARMA TORNADO · alarmatornado@gmail.com</footer>
+</div>
+
+<script>
+(function(){
+  var KEY="tornado_nro_alarma", KEY2="tornado_icono_ok";
+  function leer(){try{return localStorage.getItem(KEY)||""}catch(e){return ""}}
+  function grabar(v){try{localStorage.setItem(KEY,v)}catch(e){}}
+  var cfg=document.getElementById("config"), pan=document.getElementById("panel");
+  var inp=document.getElementById("nro"), ver=document.getElementById("nroVer");
+  function limpiar(v){return v.replace(/[^\d+]/g,"")}
+  function mostrar(){
+    var n=leer();
+    var ic=document.getElementById("icono"), ok=false;
+    try{ok=localStorage.getItem(KEY2)==="1"}catch(e){}
+    if(n){cfg.hidden=true;pan.hidden=false;ver.textContent=n;ic.hidden=ok;}
+    else{pan.hidden=true;cfg.hidden=false;ic.hidden=true;}
+  }
+  document.getElementById("guardar").onclick=function(){
+    var n=limpiar(inp.value);
+    if(n.replace(/\D/g,"").length<8){alert("Revisá el número: tiene que tener el código de área (ej: 3543 123456).");return;}
+    grabar(n);mostrar();
+  };
+  document.getElementById("listo").onclick=function(){try{localStorage.setItem(KEY2,"1")}catch(e){};mostrar();window.scrollTo(0,0);};
+  document.getElementById("cambiar").onclick=function(){inp.value=leer();pan.hidden=true;cfg.hidden=false;};
+  var ios=/iPad|iPhone|iPod/.test(navigator.userAgent);
+  Array.prototype.forEach.call(document.querySelectorAll("button.cmd"),function(b){
+    b.onclick=function(){
+      var n=leer(); if(!n){mostrar();return;}
+      var body=encodeURIComponent(b.getAttribute("data-c")+" ");
+      location.href="sms:"+n+(ios?"&":"?")+"body="+body;
+    };
+  });
+  mostrar();
+})();
+</script>
+</body>
+</html>
